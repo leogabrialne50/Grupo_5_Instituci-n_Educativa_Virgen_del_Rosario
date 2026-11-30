@@ -1,43 +1,36 @@
-
 import json
-from pathlib import Path
 from datetime import datetime
 
-ARCHIVO = Path(__file__).resolve().parent / "estudiantes.json"
+ARCHIVO = "estudiantes.json"
 
 
-# Cargar y guardar estudiantes
+# CARGAR ESTUDIANTES
 def cargar_estudiantes():
-    if not ARCHIVO.exists():
-        return []
-
     try:
         with open(ARCHIVO, "r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-
-        return datos if isinstance(datos, list) else []
-
-    except (json.JSONDecodeError, OSError):
-        print("No se pudo leer el archivo de datos.")
+            return json.load(archivo)
+    except:
         return []
 
 
+# GUARDAR ESTUDIANTES
 def guardar_estudiantes(estudiantes):
     with open(ARCHIVO, "w", encoding="utf-8") as archivo:
-        json.dump(estudiantes, archivo, ensure_ascii=False, indent=4)
+        json.dump(estudiantes, archivo, indent=4)
 
 
-# Validar datos
+# VALIDAR TEXTO
 def pedir_texto(mensaje):
     while True:
-        dato = " ".join(input(mensaje).strip().split())
+        dato = input(mensaje).strip()
 
-        if dato:
+        if dato != "":
             return dato
 
         print("Este campo es obligatorio.")
 
 
+# VALIDAR DNI
 def pedir_dni():
     while True:
         dni = input("DNI (8 digitos): ").strip()
@@ -45,66 +38,69 @@ def pedir_dni():
         if dni.isdigit() and len(dni) == 8:
             return dni
 
-        print("El DNI debe tener exactamente 8 digitos.")
+        print("El DNI debe tener 8 digitos.")
 
 
+# VALIDAR NUMEROS
 def pedir_entero(mensaje, minimo, maximo):
     while True:
         try:
-            numero = int(input(mensaje).strip())
+            numero = int(input(mensaje))
 
-            if minimo <= numero <= maximo:
+            if numero >= minimo and numero <= maximo:
                 return numero
 
         except ValueError:
-            pass
+            print("Ingrese un numero valido.")
 
-        print(f"Ingrese un numero entre {minimo} y {maximo}.")
+        print("Ingrese un numero entre", minimo, "y", maximo)
 
 
+# VALIDAR FECHA
 def pedir_fecha():
     while True:
-        fecha = input("Fecha de nacimiento (DD/MM/AAAA): ").strip()
+        fecha = input("Fecha de nacimiento (DD/MM/AAAA): ")
 
         try:
             fecha_validada = datetime.strptime(fecha, "%d/%m/%Y")
 
-            if fecha_validada.date() > datetime.now().date():
-                print("La fecha no puede ser futura.")
-                continue
+            if fecha_validada.date() <= datetime.now().date():
+                return fecha
 
-            return fecha
+            print("La fecha no puede ser futura.")
 
         except ValueError:
-            print("Fecha invalida. Use DD/MM/AAAA.")
+            print("Fecha incorrecta.")
 
 
+# VALIDAR NOTA
 def pedir_nota():
     while True:
         try:
-            nota = float(input("Nota (0 a 20): ").strip().replace(",", "."))
+            nota = float(input("Nota (0 a 20): "))
 
-            if 0 <= nota <= 20:
+            if nota >= 0 and nota <= 20:
                 return nota
 
         except ValueError:
-            pass
+            print("Ingrese una nota valida.")
 
         print("La nota debe estar entre 0 y 20.")
 
 
-# Buscar estudiante mediante recursividad
+# BUSCAR ESTUDIANTE POR RECURSIVIDAD
 def buscar_recursivo(estudiantes, dni, indice=0):
+
     if indice >= len(estudiantes):
         return None
 
-    if estudiantes[indice]["dni"] == dni:
+    if estudiantes[indice][0] == dni:
         return estudiantes[indice]
 
     return buscar_recursivo(estudiantes, dni, indice + 1)
 
 
-# Matricula de estudiantes
+# MATRICULAR ESTUDIANTE
 def matricular():
     estudiantes = cargar_estudiantes()
 
@@ -112,7 +108,7 @@ def matricular():
 
     dni = pedir_dni()
 
-    if buscar_recursivo(estudiantes, dni):
+    if buscar_recursivo(estudiantes, dni) is not None:
         print("Ese DNI ya esta registrado.")
         return
 
@@ -129,40 +125,40 @@ def matricular():
     while True:
         telefono = input("Telefono del apoderado: ").strip()
 
-        if telefono.isdigit() and len(telefono) == 9 and telefono.startswith("9"):
+        if telefono.isdigit() and len(telefono) == 9 and telefono[0] == "9":
             break
 
-        print("Ingrese un telefono de 9 digitos que empiece con 9.")
+        print("Ingrese 9 digitos y empiece con 9.")
 
-    estudiante = {
-        "dni": dni,
-        "nombres": nombres,
-        "apellidos": apellidos,
-        "fecha_nacimiento": nacimiento,
-        "grado": grado,
-        "seccion": seccion,
-        "anio_academico": anio,
-        "apoderado": apoderado,
-        "telefono": telefono,
-        "estado": "Matriculado",
-        "notas": [],
-        "traslados": []
-    }
+    estudiante = [
+        dni,
+        nombres,
+        apellidos,
+        nacimiento,
+        grado,
+        seccion,
+        anio,
+        apoderado,
+        telefono,
+        "Matriculado",
+        [],
+        []
+    ]
 
     estudiantes.append(estudiante)
     guardar_estudiantes(estudiantes)
 
-    print("\nMatricula registrada correctamente.")
+    print("Matricula registrada correctamente.")
     print("Estudiante:", nombres, apellidos)
 
 
-# Registro de notas
+# REGISTRAR NOTAS
 def registrar_nota():
     estudiantes = cargar_estudiantes()
 
     print("\nREGISTRO DE NOTAS")
 
-    if not estudiantes:
+    if len(estudiantes) == 0:
         print("No hay estudiantes registrados.")
         return
 
@@ -173,49 +169,39 @@ def registrar_nota():
         print("No se encontro al estudiante.")
         return
 
-    if estudiante.get("estado") != "Matriculado":
+    if estudiante[9] != "Matriculado":
         print("El estudiante no esta matriculado.")
         return
 
-    print("\nEstudiante:", estudiante["nombres"], estudiante["apellidos"])
+    print("Estudiante:", estudiante[1], estudiante[2])
 
     curso = pedir_texto("Nombre del curso: ").title()
     bimestre = pedir_entero("Bimestre (1 a 4): ", 1, 4)
 
-    notas = estudiante.setdefault("notas", [])
+    for nota_guardada in estudiante[10]:
 
-    for registro in notas:
-        if (
-            registro["curso"].casefold() == curso.casefold()
-            and registro["bimestre"] == bimestre
-        ):
+        if nota_guardada[0].lower() == curso.lower() and nota_guardada[1] == bimestre:
             print("Ya existe una nota para ese curso y bimestre.")
             return
 
     nota = pedir_nota()
 
-    registro = {
-        "curso": curso,
-        "bimestre": bimestre,
-        "nota": nota
-    }
+    registro = [curso, bimestre, nota]
 
-    notas.append(registro)
+    estudiante[10].append(registro)
+
     guardar_estudiantes(estudiantes)
 
-    print("\nNota registrada correctamente.")
-    print("Curso:", curso)
-    print("Bimestre:", bimestre)
-    print("Nota:", nota)
+    print("Nota registrada correctamente.")
 
 
-# Traslado de estudiantes
+# TRASLADAR ESTUDIANTE
 def trasladar():
     estudiantes = cargar_estudiantes()
 
     print("\nTRASLADO DE ESTUDIANTES")
 
-    if not estudiantes:
+    if len(estudiantes) == 0:
         print("No hay estudiantes registrados.")
         return
 
@@ -226,32 +212,31 @@ def trasladar():
         print("No se encontro al estudiante.")
         return
 
-    if estudiante.get("estado") != "Matriculado":
+    if estudiante[9] != "Matriculado":
         print("El estudiante no esta matriculado.")
         return
 
-    print("\nDatos del estudiante:")
-    print("Nombre:", estudiante["nombres"], estudiante["apellidos"])
-    print("Grado:", estudiante["grado"])
-    print("Seccion:", estudiante["seccion"])
+    print("Estudiante:", estudiante[1], estudiante[2])
+    print("Grado:", estudiante[4])
+    print("Seccion:", estudiante[5])
 
     destino = pedir_texto("Institucion de destino: ").title()
 
     fecha = datetime.now().strftime("%d/%m/%Y")
 
-    registro = {
-        "fecha": fecha,
-        "institucion_destino": destino,
-        "estado_anterior": estudiante["estado"],
-        "estado_nuevo": "Trasladado"
-    }
+    registro = [
+        fecha,
+        destino,
+        estudiante[9],
+        "Trasladado"
+    ]
 
-    estudiante.setdefault("traslados", []).append(registro)
-    estudiante["estado"] = "Trasladado"
+    estudiante[11].append(registro)
+
+    estudiante[9] = "Trasladado"
 
     guardar_estudiantes(estudiantes)
 
-    print("\nTraslado registrado correctamente.")
+    print("Traslado registrado correctamente.")
     print("Destino:", destino)
-    print("Fecha:", fecha)
     print("Estado actualizado: Trasladado")
