@@ -1,7 +1,7 @@
 import json
-from pathlib import Path
+import os
 
-ARCHIVO = Path(__file__).resolve().parent / "estudiantes.json"
+ARCHIVO = "estudiantes.json"
 
 
 def cargar_estudiantes():
@@ -12,34 +12,36 @@ def cargar_estudiantes():
     try:
         with open(ARCHIVO, "r", encoding="utf-8") as archivo:
             datos = json.load(archivo)
-    except json.JSONDecodeError as error:
-        raise ValueError(
-            "El archivo estudiantes.json esta dañado. "
-            "No se modificaron los datos."
-        ) from error
-    except OSError as error:
-        raise OSError("No se pudo leer estudiantes.json.") from error
 
-    if not isinstance(datos, list):
-        raise ValueError("El contenido de estudiantes.json debe ser una lista.")
+         if type(datos) != list:
+            print("Error: el archivo no contiene una lista válida.")
+            return []
 
-    return datos
+        return datos
+        
+    except:
+        print("Error al leer el archivo estudiantes.json")
+        return []
 
 def guardar_estudiantes(estudiantes):
     """Guarda la lista completa usando un archivo temporal."""
-    if not isinstance(estudiantes, list):
-        raise TypeError("Los estudiantes deben estar organizados en una lista.")
+    if type(estudiantes) != list:
+        print("Error: se esperaba una lista de estudiantes.")
+        return
 
-    temporal=ARCHIVO.with_name(ARCHIVO.name + ".tmp")
+    archivo_temporal=ARCHIVO + ".tmp"
 
     try:
-        with open(temporal, "w", encoding="utf-8") as archivo:
+        with open(archivo_temporal, "w", encoding="utf-8") as archivo:
             json.dump(estudiantes, archivo, ensure_ascii=False, indent=4)
-            archivo.flush()
 
-        temporal.replace(ARCHIVO)
+        if os.path.exists(ARCHIVO):
+            os.replace(archivo_temporal, ARCHIVO) 
+        else:
+            os.rename(archivo_temporal, ARCHIVO)
+            
     except OSError:
-        if temporal.exists():
-            temporal.unlink()
-        raise
+        print("Error al guardar los estudiantes.")
+        if os.path.exists(archivo_temporal):
+            os.remove(archivo_temporal)
     
