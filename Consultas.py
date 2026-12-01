@@ -6,21 +6,21 @@ def buscar_recursivo(estudiantes, dni, indice=0):
     """Busca un estudiante por DNI mediante recursividad."""
     if indice >= len(estudiantes):
         return None
-    if estudiantes[indice]["dni"] == dni:
+    if estudiantes[indice][0] == dni:
         return estudiantes[indice]
     return buscar_recursivo(estudiantes, dni, indice + 1)
 
 
 def promedio_curso(estudiante, curso):
     notas = [
-        nota["nota"] for nota in estudiante["notas"]
-        if nota["curso"].casefold() == curso.casefold()
+        nota[2] for nota in estudiante[10]
+        if nota[0].casefold() == curso.casefold()
     ]
     return sum(notas) / len(notas) if notas else None
 
 
 def promedio_general(estudiante):
-    notas = [nota["nota"] for nota in estudiante["notas"]]
+    notas = [nota[2] for nota in estudiante[10]]
     return sum(notas) / len(notas) if notas else None
 
 
@@ -42,14 +42,14 @@ def obtener_estudiante(estudiantes=None):
 
 
 def mostrar_estudiante(estudiante):
-    print("\\n--- DATOS DEL ESTUDIANTE ---")
-    print(f"DNI: {estudiante['dni']}")
-    print(f"Nombres: {estudiante['nombres']} {estudiante['apellidos']}")
-    print(f"Nacimiento: {estudiante['fecha_nacimiento']}")
-    print(f"Grado y seccion: {estudiante['grado']} - {estudiante['seccion']}")
-    print(f"Anio academico: {estudiante['anio_academico']}")
-    print(f"Apoderado: {estudiante['apoderado']} | Telefono: {estudiante['telefono']}")
-    print(f"Estado: {estudiante['estado']}")
+    print("\n--- DATOS DEL ESTUDIANTE ---")
+    print(f"DNI: {estudiante[0]}")
+    print(f"Nombres: {estudiante[1]} {estudiante[2]}")
+    print(f"Nacimiento: {estudiante[3]}")
+    print(f"Grado y seccion: {estudiante[4]} - {estudiante[5]}")
+    print(f"Año academico: {estudiante[6]}")
+    print(f"Apoderado: {estudiante[7]} | Telefono: {estudiante[8]}")
+    print(f"Estado: {estudiante[9]}")
     promedio = promedio_general(estudiante)
     print("Promedio general:", f"{promedio:.2f}" if promedio is not None else "Sin notas")
 
@@ -65,21 +65,21 @@ def ver_notas():
     if estudiante is None:
         return
 
-    if not estudiante["notas"]:
+    if not estudiante[10]:
         print("El estudiante aun no tiene notas.")
         return
 
     cursos = []
-    for nota in estudiante["notas"]:
-        if nota["curso"].casefold() not in [curso.casefold() for curso in cursos]:
-            cursos.append(nota["curso"])
+    for nota in estudiante[10]:
+        if nota[0].casefold() not in [curso.casefold() for curso in cursos]:
+            cursos.append(nota[0])
 
-    print(f"\\nNOTAS: {estudiante['nombres']} {estudiante['apellidos']}")
+    print(f"\nNOTAS: {estudiante[1]} {estudiante[2]}")
     for curso in cursos:
-        print(f"\\n{curso}")
-        for nota in estudiante["notas"]:
-            if nota["curso"].casefold() == curso.casefold():
-                print(f"  Bimestre {nota['bimestre']}: {nota['nota']:g}")
+        print(f"\n{curso}")
+        for nota in estudiante[10]:
+            if nota[0].casefold() == curso.casefold():
+                print(f"  Bimestre {nota[1]}: {nota[2]:g}")
         promedio = promedio_curso(estudiante, curso)
         print(f"  Promedio del curso: {promedio:.2f}")
 
@@ -96,9 +96,9 @@ def listar():
         resultado = promedio_general(estudiante)
         promedio = f"{resultado:.2f}" if resultado is not None else "Sin notas"
         print(
-            f"{estudiante['dni']} | {estudiante['apellidos']}, "
-            f"{estudiante['nombres']} | Grado {estudiante['grado']}"
-            f"{estudiante['seccion']} | {estudiante['estado']} | "
+            f"{estudiante[0]} | {estudiante[2]}, "
+            f"{estudiante[1]} | Grado {estudiante[4]}"
+            f"{estudiante[5]} | {estudiante[9]} | "
             f"Promedio: {promedio}"
         )
 
@@ -113,9 +113,9 @@ def ordenar():
     opcion = input("Criterio: ").strip()
 
     if opcion == "1":
-        estudiantes.sort(key=lambda e: e["apellidos"].casefold())
+        estudiantes.sort(key=lambda e: e[2].casefold())
     elif opcion == "2":
-        estudiantes.sort(key=lambda e: (e["grado"], e["seccion"].casefold()))
+        estudiantes.sort(key=lambda e: (e[4], e[5].casefold()))
     elif opcion == "3":
         estudiantes.sort(
             key=lambda e: (
@@ -133,9 +133,9 @@ def ordenar():
         resultado = promedio_general(estudiante)
         promedio = f"{resultado:.2f}" if resultado is not None else "Sin notas"
         print(
-            f"{estudiante['dni']} | {estudiante['apellidos']}, "
-            f"{estudiante['nombres']} | Grado {estudiante['grado']}"
-            f"{estudiante['seccion']} | {estudiante['estado']} | "
+            f"{estudiante[0]} | {estudiante[2]}, "
+            f"{estudiante[1]} | Grado {estudiante[4]} "
+            f"{estudiante[5]} | {estudiante[9]} | "
             f"Promedio: {promedio}"
         )
 
@@ -146,8 +146,8 @@ def resumen():
         print("No hay datos.")
         return
 
-    matriculados = sum(1 for e in estudiantes if e["estado"] == "Matriculado")
-    trasladados = sum(1 for e in estudiantes if e["estado"] == "Trasladado")
+    matriculados = sum(1 for e in estudiantes if e[9] == "Matriculado")
+    trasladados = sum(1 for e in estudiantes if e[9] == "Trasladado")
     print(
         f"Total: {len(estudiantes)} | Matriculados: {matriculados} | "
         f"Trasladados: {trasladados}"
@@ -156,8 +156,8 @@ def resumen():
     # Arreglos paralelos: cada indice relaciona DNI, nombre y promedio.
     dnis, nombres, promedios = [], [], []
     for estudiante in estudiantes:
-        dnis.append(estudiante["dni"])
-        nombres.append(estudiante["nombres"] + " " + estudiante["apellidos"])
+        dnis.append(estudiante[0])
+        nombres.append(estudiante[1] + " " + estudiante[2])
         promedios.append(promedio_general(estudiante))
 
     for indice in range(len(dnis)):
